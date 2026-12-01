@@ -1,0 +1,670 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anshika — My Little Teddy World 🧸</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap');
+
+:root {
+  --pink: #ff8db7;
+  --deep: #a83f78;
+  --cream: #fff4e9;
+  --glass: rgba(255,255,255,.16);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'DM Sans', sans-serif;
+  background: #321b46;
+  color: white;
+}
+
+body { position: relative; }
+
+#world {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+#world canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.shade {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(28,10,40,.55), transparent 75%),
+    linear-gradient(0deg, rgba(25,8,35,.5), transparent 60%);
+}
+
+.topbar {
+  position: fixed;
+  z-index: 5;
+  top: 0;
+  left: 0;
+  width: 100%;
+  padding: 22px 5%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand {
+  font-family: 'Playfair Display', serif;
+  font-size: 19px;
+  letter-spacing: 1px;
+  color: #fff4f7;
+  text-shadow: 0 2px 15px #ff8db7;
+}
+
+.counter {
+  font-size: 12px;
+  letter-spacing: 3px;
+  padding: 10px 17px;
+  border: 1px solid #ffffff50;
+  border-radius: 30px;
+  background: #ffffff15;
+  backdrop-filter: blur(12px);
+}
+
+.content {
+  position: fixed;
+  z-index: 3;
+  top: 50%;
+  left: 9%;
+  width: min(510px, 82%);
+  transform: translateY(-50%);
+  transition: opacity .45s ease, transform .65s ease;
+}
+
+.content.changing {
+  opacity: 0;
+  transform: translate(0, -44%);
+}
+
+.eyebrow {
+  color: #ffd0e2;
+  font-size: 11px;
+  letter-spacing: 4px;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+
+h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(42px, 6vw, 76px);
+  line-height: 1.08;
+  font-weight: 800;
+  text-shadow: 0 5px 30px #31132d70;
+}
+
+h1 span { color: #ffb4d0; }
+
+.description {
+  color: #fff0f5;
+  font-size: 16px;
+  line-height: 1.8;
+  margin-top: 22px;
+  max-width: 440px;
+}
+
+.actions {
+  display: flex;
+  gap: 13px;
+  flex-wrap: wrap;
+  margin-top: 32px;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  border: 0;
+  transition: .25s ease;
+}
+
+.primary {
+  padding: 15px 25px;
+  border-radius: 40px;
+  color: #783354;
+  background: linear-gradient(135deg,#fff0f5,#ffb5d0);
+  font-weight: 700;
+  box-shadow: 0 10px 35px #ff87b650;
+}
+
+.primary:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 15px 40px #ff87b680;
+}
+
+.secondary {
+  padding: 14px 22px;
+  border: 1px solid #ffffff70;
+  border-radius: 40px;
+  background: #ffffff12;
+  color: white;
+  backdrop-filter: blur(12px);
+}
+
+.secondary:hover { background: #ffffff30; }
+
+.navigation {
+  position: fixed;
+  z-index: 5;
+  bottom: 30px;
+  left: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.nav {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #ffffff20;
+  border: 1px solid #ffffff65;
+  color: white;
+  font-size: 18px;
+  backdrop-filter: blur(10px);
+}
+
+.nav:hover { background: #ffffff45; }
+
+.dots { display: flex; gap: 8px; }
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50px;
+  background: #ffffff65;
+  transition: .3s;
+}
+
+.dot.active {
+  width: 27px;
+  background: #ffb1cf;
+}
+
+.modal {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  display: none;
+  place-items: center;
+  padding: 20px;
+  background: #160c24b8;
+  backdrop-filter: blur(12px);
+}
+
+.modal.show { display: grid; }
+
+.paper {
+  position: relative;
+  width: min(530px, 100%);
+  max-height: 82vh;
+  overflow: auto;
+  padding: 40px;
+  color: #633b50;
+  border-radius: 22px;
+  background: linear-gradient(145deg,#fff9f1,#ffe5ed);
+  box-shadow: 0 20px 100px #0008;
+  animation: appear .5s ease both;
+}
+
+.paper h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 32px;
+  color: #a83f78;
+  margin-bottom: 20px;
+}
+
+.paper p {
+  line-height: 1.9;
+  margin-bottom: 14px;
+}
+
+.close {
+  position: absolute;
+  top: 12px;
+  right: 15px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #f5c8d9;
+  color: #783354;
+  font-size: 20px;
+}
+
+@keyframes appear {
+  from { opacity: 0; transform: translateY(25px) scale(.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media(max-width:650px) {
+  .topbar { padding: 17px 5%; }
+  .brand { font-size: 15px; }
+  .content {
+    left: 7%;
+    top: 47%;
+    width: 86%;
+  }
+  h1 { font-size: clamp(42px, 12vw, 62px); }
+  .description { font-size: 14px; }
+  .navigation { bottom: 20px; }
+  .paper { padding: 32px 23px; }
+}
+
+@media(max-height:600px) {
+  .content { top: 48%; }
+  h1 { font-size: 42px; }
+  .description { margin-top: 12px; }
+  .actions { margin-top: 17px; }
+}
+</style>
+</head>
+
+<body>
+
+<div id="world"></div>
+<div class="shade"></div>
+
+<header class="topbar">
+  <div class="brand">🧸 ANSHIKA'S WORLD</div>
+  <div class="counter" id="counter">01 / 08</div>
+</header>
+
+<main class="content" id="content">
+  <div class="eyebrow" id="eyebrow">✦ A LITTLE WORLD MADE JUST FOR YOU ✦</div>
+  <h1 id="heading">Welcome,<br><span>Anshika!</span></h1>
+  <p class="description" id="description">
+    Somewhere between dreams and magic, a little world is waiting just for you.
+  </p>
+  <div class="actions">
+    <button class="primary" id="next">Enter My World ✨</button>
+    <button class="secondary" id="letter">A Little Secret 💌</button>
+  </div>
+</main>
+
+<nav class="navigation">
+  <button class="nav" id="previous" aria-label="Previous scene">←</button>
+  <div class="dots" id="dots"></div>
+  <button class="nav" id="forward" aria-label="Next scene">→</button>
+</nav>
+
+<div class="modal" id="letterModal">
+  <div class="paper">
+    <button class="close" id="closeLetter">×</button>
+    <h2>My Dearest Anshika 💗</h2>
+    <p>Today is not just your birthday. It's a celebration of the beautiful person you are.</p>
+    <p>I wanted to create a little world where every flower, every star and every little detail reminds you how special you are.</p>
+    <p>May your days be filled with happiness, your dreams find their wings, and your smile never lose its magic.</p>
+    <p>Keep shining, keep smiling, and always remember that you deserve all the beautiful things in this world.</p>
+    <p><strong>Happy Birthday, Wifey! 🎀</strong></p>
+    <p>With lots of love,<br><strong>Your Husband, Shourya ❤️</strong></p>
+  </div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+
+const container = document.querySelector('#world');
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#38234e');
+scene.fog = new THREE.FogExp2('#38234e', 0.018);
+
+const camera = new THREE.PerspectiveCamera(
+  45, window.innerWidth / window.innerHeight, 0.1, 100
+);
+camera.position.set(0, 2.5, 12);
+
+const renderer = new THREE.WebGLRenderer({
+  antialias: true,
+  alpha: false
+});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.25;
+container.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xffd9ed, 0x46305e, 2));
+
+const keyLight = new THREE.DirectionalLight(0xffd4e8, 3);
+keyLight.position.set(-4, 8, 6);
+keyLight.castShadow = true;
+scene.add(keyLight);
+
+const pinkLight = new THREE.PointLight(0xff70b5, 40, 20);
+pinkLight.position.set(4, 3, 3);
+scene.add(pinkLight);
+
+const blueLight = new THREE.PointLight(0x9b8cff, 25, 20);
+blueLight.position.set(-5, 2, -3);
+scene.add(blueLight);
+
+const world = new THREE.Group();
+scene.add(world);
+
+function material(color, roughness = .7) {
+  return new THREE.MeshStandardMaterial({
+    color, roughness, metalness: .02
+  });
+}
+
+const fur = material('#c98c67');
+const cream = material('#ffe0bf');
+const pink = material('#ff9dbf');
+const dark = material('#4b2934', .35);
+const groundMat = material('#68466f');
+
+function sphere(parent, x, y, z, sx, sy, sz, mat) {
+  const mesh = new THREE.Mesh(
+    new THREE.SphereGeometry(1, 32, 24), mat
+  );
+  mesh.position.set(x, y, z);
+  mesh.scale.set(sx, sy, sz);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  parent.add(mesh);
+  return mesh;
+}
+
+/* PROCEDURAL 3D TEDDY */
+const teddy = new THREE.Group();
+world.add(teddy);
+
+sphere(teddy, 0, 1.25, 0, .85, 1, .58, fur);
+sphere(teddy, 0, 2.65, 0, .73, .72, .59, fur);
+
+sphere(teddy, -.57, 3.18, 0, .28, .3, .22, fur);
+sphere(teddy, .57, 3.18, 0, .28, .3, .22, fur);
+sphere(teddy, -.57, 3.18, .04, .15, .17, .14, pink);
+sphere(teddy, .57, 3.18, .04, .15, .17, .14, pink);
+
+sphere(teddy, -.27, 2.76, .51, .065, .085, .045, dark);
+sphere(teddy, .27, 2.76, .51, .065, .085, .045, dark);
+sphere(teddy, 0, 2.48, .56, .22, .15, .12, cream);
+sphere(teddy, 0, 2.53, .68, .09, .065, .055, dark);
+
+sphere(teddy, 0, 1.4, .57, .42, .52, .12, cream);
+
+const armL = sphere(teddy, -.85, 1.45, 0, .28, .67, .3, fur);
+const armR = sphere(teddy, .85, 1.45, 0, .28, .67, .3, fur);
+armL.rotation.z = -.45;
+armR.rotation.z = .45;
+
+sphere(teddy, -.48, .48, .05, .42, .28, .43, fur);
+sphere(teddy, .48, .48, .05, .42, .28, .43, fur);
+
+const bow = new THREE.Group();
+bow.position.set(0, 3.24, .36);
+sphere(bow, -.17, 0, 0, .2, .12, .09, pink);
+sphere(bow, .17, 0, 0, .2, .12, .09, pink);
+sphere(bow, 0, 0, .04, .09, .09, .09, material('#ffdf8c'));
+teddy.add(bow);
+
+/* GROUND */
+const floor = new THREE.Mesh(
+  new THREE.CircleGeometry(18, 80), groundMat
+);
+floor.rotation.x = -Math.PI / 2;
+floor.position.y = -.03;
+floor.receiveShadow = true;
+world.add(floor);
+
+/* FLOATING SPARKLES */
+const sparkles = [];
+const sparkleMat = new THREE.MeshBasicMaterial({
+  color: '#ffd8ed'
+});
+
+for (let i = 0; i < 95; i++) {
+  const star = new THREE.Mesh(
+    new THREE.SphereGeometry(.025 + Math.random() * .035, 8, 8),
+    sparkleMat
+  );
+  star.position.set(
+    (Math.random() - .5) * 22,
+    Math.random() * 9,
+    -3 - Math.random() * 9
+  );
+  star.userData.phase = Math.random() * 6;
+  world.add(star);
+  sparkles.push(star);
+}
+
+/* FLOWERS */
+const flowers = [];
+const flowerColors = ['#ff91bc', '#ffe0a4', '#d5aaff', '#fff0f5'];
+
+for (let i = 0; i < 24; i++) {
+  const flower = new THREE.Group();
+  const x = (Math.random() - .5) * 19;
+  const z = -2 - Math.random() * 7;
+  flower.position.set(x, .05, z);
+
+  const stem = new THREE.Mesh(
+    new THREE.CylinderGeometry(.025, .035, .65, 8),
+    material('#8ac18a')
+  );
+  stem.position.y = .32;
+  flower.add(stem);
+
+  for (let j = 0; j < 5; j++) {
+    const petal = new THREE.Mesh(
+      new THREE.SphereGeometry(.13, 12, 10),
+      material(flowerColors[i % flowerColors.length])
+    );
+    const a = j * Math.PI * 2 / 5;
+    petal.position.set(Math.cos(a) * .15, .72, Math.sin(a) * .15);
+    petal.scale.set(1, .65, 1);
+    flower.add(petal);
+  }
+
+  sphere(flower, 0, .72, 0, .09, .09, .09,
+    material('#ffdf8c'));
+
+  world.add(flower);
+  flowers.push(flower);
+}
+
+/* SCENE CONTENT */
+const scenes = [
+  {
+    eyebrow: '✦ A LITTLE WORLD MADE JUST FOR YOU ✦',
+    title: 'Welcome,<br><span>Anshika!</span>',
+    description: 'Somewhere between dreams and magic, a little world is waiting just for you.',
+    bg: '#38234e', teddy: true
+  },
+  {
+    eyebrow: '✦ THE MOST SPECIAL DAY ✦',
+    title: 'Happy<br><span>Birthday!</span>',
+    description: 'Today, the whole little world celebrates you. December 2 — your magical day! 🎂',
+    bg: '#61304f', teddy: true
+  },
+  {
+    eyebrow: '✦ A PLACE FULL OF LITTLE DREAMS ✦',
+    title: "Teddy's<br><span>Garden</span>",
+    description: 'Every flower has a story, and every butterfly carries a wish. A garden as lovely as your smile.',
+    bg: '#31514f', teddy: true
+  },
+  {
+    eyebrow: '✦ LITTLE THINGS THAT MAKE YOU SPECIAL ✦',
+    title: "Why You're<br><span>Special</span>",
+    description: 'Your smile. Your kindness. Your little ways of making ordinary moments feel magical. Never stop being you.',
+    bg: '#57344e', teddy: true
+  },
+  {
+    eyebrow: '✦ A LETTER FROM THE HEART ✦',
+    title: 'A Little<br><span>Love Letter</span>',
+    description: 'There are some words that deserve a special place. Open the little secret to read yours.',
+    bg: '#58334b', teddy: true
+  },
+  {
+    eyebrow: '✦ JUST ONE LITTLE THING ✦',
+    title: 'You Are<br><span>My Sunshine</span>',
+    description: 'If happiness had a colour, it would look like this little world made just for you.',
+    bg: '#57416a', teddy: true
+  },
+  {
+    eyebrow: '✦ A SURPRISE FOR YOU ✦',
+    title: 'One More<br><span>Little Surprise</span>',
+    description: 'A little magic is waiting. This world has one last gift for its favourite person.',
+    bg: '#56304d', teddy: true
+  },
+  {
+    eyebrow: '✦ UNTIL OUR NEXT LITTLE ADVENTURE ✦',
+    title: 'I Love You,<br><span>Wifey! 💗</span>',
+    description: 'May your world always be full of flowers, dreams, laughter and beautiful memories. Your Husband, Shourya ❤️',
+    bg: '#69334f', teddy: true
+  }
+];
+
+let current = 0;
+let clock = new THREE.Clock();
+
+const content = document.querySelector('#content');
+const heading = document.querySelector('#heading');
+const description = document.querySelector('#description');
+const eyebrow = document.querySelector('#eyebrow');
+const counter = document.querySelector('#counter');
+const dots = document.querySelector('#dots');
+
+scenes.forEach((_, i) => {
+  const dot = document.createElement('span');
+  dot.className = 'dot' + (i === 0 ? ' active' : '');
+  dots.appendChild(dot);
+});
+
+function updateScene(index) {
+  if (index < 0 || index >= scenes.length || index === current) return;
+
+  current = index;
+  const data = scenes[current];
+
+  content.classList.add('changing');
+
+  setTimeout(() => {
+    eyebrow.innerHTML = data.eyebrow;
+    heading.innerHTML = data.title;
+    description.textContent = data.description;
+    counter.textContent =
+      String(current + 1).padStart(2, '0') + ' / 08';
+
+    scene.background.set(data.bg);
+    scene.fog.color.set(data.bg);
+
+    [...dots.children].forEach((dot, i) => {
+      dot.classList.toggle('active', i === current);
+    });
+
+    content.classList.remove('changing');
+  }, 350);
+}
+
+document.querySelector('#next').addEventListener('click', () => {
+  updateScene((current + 1) % scenes.length);
+});
+
+document.querySelector('#forward').addEventListener('click', () => {
+  updateScene((current + 1) % scenes.length);
+});
+
+document.querySelector('#previous').addEventListener('click', () => {
+  updateScene((current - 1 + scenes.length) % scenes.length);
+});
+
+/* LETTER MODAL */
+const modal = document.querySelector('#letterModal');
+
+document.querySelector('#letter').addEventListener('click', () => {
+  modal.classList.add('show');
+});
+
+document.querySelector('#closeLetter').addEventListener('click', () => {
+  modal.classList.remove('show');
+});
+
+modal.addEventListener('click', (event) => {
+  if (event.target === modal) modal.classList.remove('show');
+});
+
+window.addEventListener('keydown', (event) => {
+  if (event.key === 'ArrowRight') {
+    updateScene((current + 1) % scenes.length);
+  }
+  if (event.key === 'ArrowLeft') {
+    updateScene((current - 1 + scenes.length) % scenes.length);
+  }
+  if (event.key === 'Escape') modal.classList.remove('show');
+});
+
+/* ANIMATION */
+function animate() {
+  requestAnimationFrame(animate);
+
+  const t = clock.getElapsedTime();
+
+  teddy.position.y = .08 + Math.sin(t * 1.5) * .12;
+  teddy.rotation.y = Math.sin(t * .45) * .17;
+
+  armL.rotation.z = -.45 + Math.sin(t * 2) * .07;
+  armR.rotation.z = .45 - Math.sin(t * 2) * .07;
+
+  flowers.forEach((flower, i) => {
+    flower.rotation.z = Math.sin(t + i) * .08;
+  });
+
+  sparkles.forEach((star) => {
+    star.position.y += Math.sin(t + star.userData.phase) * .0008;
+    star.material.opacity = .45 + Math.sin(t * 2 + star.userData.phase) * .4;
+  });
+
+  pinkLight.intensity = 35 + Math.sin(t * 2) * 10;
+
+  camera.position.x = Math.sin(t * .15) * .18;
+  camera.lookAt(0, 1.6, 0);
+
+  renderer.render(scene, camera);
+}
+animate();
+
+/* RESPONSIVE */
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+});
+</script>
+
+</body>
+</html>
